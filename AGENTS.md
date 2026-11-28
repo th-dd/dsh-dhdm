@@ -54,4 +54,4 @@ profile 的 `cordis.patch.yml` 顶部的两行、`package.json` 的 `bundles`/`d
 
 ## 发布到市场
 
-条目在 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的 `data/plugins/th-dd__dsh-dhdm.yml`，改完跑 `node scripts/generate-readme.mjs` 验，然后只提那一个文件。描述必须与代码一致。
+条目内容留在仓库根的 `market-entry.yml`，提 PR 时拷进 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的 `data/plugins/th-dd__dsh-dhdm.yml`，跑 `node scripts/generate-readme.mjs` 验过后只提那一个文件。描述必须与代码一致；仓库需满 24 小时才可提。

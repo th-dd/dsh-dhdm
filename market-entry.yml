@@ -1,0 +1,7 @@
+url: https://github.com/th-dd/dsh-dhdm
+name: th-dd/dsh-dhdm
+category: dev
+description:
+  en: Corner panel that restarts the DSH host with a countdown or a dry run, reloads the page only after a bundle health check, and clears cache or attachments through the Recycle Bin.
+  zh: 角落面板：带倒计时与 dry-run 重启宿主、bundle 健康检查通过才刷新、经回收站清理 cache 或 attachments。
+icon: https://raw.githubusercontent.com/th-dd/dsh-dhdm/main/assets/icon-180.png
