@@ -1,0 +1,9 @@
+# dhdm bundle patch：先禁掉占位行，再插入真正的宿主行。
+# name 是对目标行的断言；客户端 bundle 扫描器按 Loader entry 名对账，所以必须是完整包名。
+- id: dhdm-ui
+  disabled: !!js process.platform !== 'win32'
+
+- insert:
+    - id: dhdm-host
+      name: 'dsh-dhdm'
+      disabled: !!js process.platform !== 'win32'

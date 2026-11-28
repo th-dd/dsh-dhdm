@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DHDM · 桌面端管理",
+    "description": "面板在窗口右下角：一次点击重启宿主（30 秒 / 60 秒 / 2 分钟倒计时，可撤回；另有 dry-run 只回报会杀哪些 pid）。刷新当前页会先确认 bundle 是好的再刷。另有 DevTools 入口、三项体积与清理预览（进回收站）、重启日志与诊断导出。改完插件、client.js 或 profile 配置之后用它，不用再关窗口找快捷方式。快捷键：Ctrl+Alt+R 重启、Ctrl+Alt+D DevTools、Ctrl+Alt+K 面板，都能在 Mod+/ 速查里改键。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DHDM · Desktop manager",
+    "description": "A corner panel: one click restarts the host (30s / 60s / 2min countdown, cancellable; plus a dry run that only reports which pids would be killed). Reload checks that the bundle is healthy first. Also a DevTools entry, sizes for three items with a delete preview (to the Recycle Bin), restart logs, and diagnostics export. Use it after changing a plugin, client.js, or profile config instead of hunting for the shortcut. Shortcuts: Ctrl+Alt+R restart, Ctrl+Alt+D DevTools, Ctrl+Alt+K panel — all rebindable in Mod+/.",
+    "detail": "docs/DETAIL.md"
+  }
+}

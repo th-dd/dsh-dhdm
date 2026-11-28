@@ -1,0 +1,72 @@
+{
+  "name": "dsh-dhdm",
+  "version": "0.1.0",
+  "description": "DHDM · DSH 桌面端管理：把重启、DevTools、缓存体积与清理、重启日志收进一个面板。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-shortcuts",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    },
+    "compatibility": {
+      "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+    }
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.2.2-rc.5"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "desktop",
+    "devtools",
+    "restart",
+    "cache",
+    "windows",
+    "dhdm"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/th-dd/dsh-dhdm.git"
+  },
+  "author": "thdd",
+  "homepage": "https://github.com/th-dd/dsh-dhdm#readme",
+  "bugs": {
+    "url": "https://github.com/th-dd/dsh-dhdm/issues"
+  }
+}

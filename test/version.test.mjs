@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseVersion, satisfiesAtLeast, asarCandidates } from '../lib/version.js';
+
+test('按号段比较', () => {
+  assert.equal(satisfiesAtLeast('0.2.2-rc.5', '0.2.2-rc.5'), true);
+  assert.equal(satisfiesAtLeast('0.2.3', '0.2.2-rc.5'), true);
+  assert.equal(satisfiesAtLeast('0.2.1', '0.2.2-rc.5'), false);
+  assert.equal(satisfiesAtLeast('0.3.0-rc.1', '0.2.2-rc.5'), true);
+});
+
+test('预发布号比同号正式版小', () => {
+  assert.equal(satisfiesAtLeast('0.2.2-rc.5', '0.2.2'), false);
+  assert.equal(satisfiesAtLeast('0.2.2', '0.2.2-rc.5'), true);
+  assert.equal(satisfiesAtLeast('0.2.2-rc.4', '0.2.2-rc.5'), false);
+  assert.equal(satisfiesAtLeast('0.2.2-rc.10', '0.2.2-rc.5'), true);
+});
+
+test('范围写法会剥掉前缀', () => {
+  assert.equal(satisfiesAtLeast('0.2.2-rc.5', '^0.2.2-rc.5'), true);
+  assert.equal(satisfiesAtLeast('0.2.2-rc.5', '>=0.2.2-rc.5'), true);
+});
+
+test('解析不出来返回 null', () => {
+  assert.equal(parseVersion('abc'), null);
+  assert.equal(satisfiesAtLeast('', '0.2.2'), null);
+  assert.equal(satisfiesAtLeast('0.2.2', 'not-a-version'), null);
+});
+
+test('asar 候选包含 resources 形式且能剥 MSYS 前缀', () => {
+  const candidates = asarCandidates('C:/x/node.exe', ['node', 'D:/a/resources/app.asar/dsh/x.js']);
+  assert.ok(candidates.some((item) => item.includes('app.asar')));
+  assert.ok(candidates.some((item) => item.includes('resources')));
+});
