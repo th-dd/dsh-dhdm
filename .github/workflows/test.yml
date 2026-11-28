@@ -1,0 +1,24 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 单测
+        run: node --test test/*.test.mjs
+      - name: 打包条目核对
+        run: npm pack --dry-run
+      - name: 清单必填项
+        run: node -e "const p=require('./package.json');const need=['name','version','main','dsh','engines','license'];for(const k of need){if(!p[k]){console.error('缺字段',k);process.exit(1)}};if(!p.dsh.client||!p.dsh.client.inject.includes('@deepseek-ai/dsh-client-shortcuts')){console.error('client 声明缺失');process.exit(1)};console.log('manifest ok')"
