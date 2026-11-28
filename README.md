@@ -1,37 +1,86 @@
-# DHDM · DSH Desktop manager
+# DHDM · DSH 桌面端管理
 
-The chores that follow a code change, in one corner panel:
+中文 | [English](README.en.md)
 
-- **Restart the host** — now / 30s / 60s / 2min with a cancellable countdown, plus a dry run that only reports which pids would be killed and with which command line.
-- **Reload the page** — asks the host whether the bundle is healthy first, and refuses while it is rebuilding.
-- **DevTools** — opens it when the shell has a bridge; otherwise it tells you how (see limits).
-- **Sizes / cleanup** — `cache`, `attachments`, `sessions` with size and last-modified time; a preview list comes first, the confirmed delete goes to the Recycle Bin.
-- **Restart log / diagnostics** — tail of `last.json` and `helper.log` in the panel, plus one-click diagnostics copy.
+改完东西之后要做的那些事，收进窗口角落一个面板：
 
-Draggable, snaps to the nearest edge, collapses to a dot. The stored position is "which edge + how far", so resizing or going full screen keeps it in place.
+- **重启宿主** —— 立即 / 30 秒 / 60 秒 / 2 分钟，倒计时里可以撤回；另有 dry-run，只回报会停哪些 pid、用哪条命令行拉起。
+- **刷新当前页** —— 先问宿主"bundle 现在是好的吗"，是才刷（刚改完 client.js 的那几秒会挡住，避免刷成起不来的样子）。
+- **DevTools** —— 能开就开；开不了会告诉你怎么开（见下面的限制）。
+- **体积 / 清理** —— `cache`、`attachments`、`sessions` 三项分列体积与最后修改时间；先出预览清单，确认后**进回收站**。
+- **重启日志 / 诊断** —— 面板里读 `last.json` 与 `helper.log` 尾部，一键复制诊断快照。
 
-## Based on
+面板可拖、松手贴边、可收起成圆点；位置记的是「贴哪条边 + 离边多远」，窗口缩放/全屏都跟着走。
 
-A rework of [dsh-restart-dock](https://github.com/7gzgn/dsh-restart-dock) 0.1.5 (MIT): `lib/relaunch.ps1`'s process-tree handling and two-stage handoff, the countdown/confirm shape, and the trust-header approach come from it; the original notice stays in LICENSE. Panel UI, command registration, DevTools, sizes/cleanup and the log view are new.
+## 基于什么改的
 
-## Install
+重构自 [dsh-restart-dock](https://github.com/7gzgn/dsh-restart-dock) 0.1.5（MIT）：`lib/relaunch.ps1` 的进程树清理与两段式交接、倒计时/确认的形态、安全头校验的思路都来自它，LICENSE 里保留原作者署名。面板 UI、命令注册、DevTools、体积与清理、日志页是新写的。
 
-**Plugins → Add plugin** and give the absolute path of this directory, or let an agent run `plugin_manager install_bundle target=<this dir>`.
+## 装
 
-Restart DSH once afterwards — the host half only loads on a new process; a page reload is not enough.
+DSH 里 **插件 → 添加插件**，填本目录的绝对路径；或让 agent 用 `plugin_manager install_bundle target=<本目录>`。
 
-## Shortcuts
+装完**重启一次 DSH**（宿主半必须重启才生效；只刷新不够）。
 
-Registered through the built-in shortcut service, so they appear in `Mod+/`, are rebindable, participate in conflict detection, and disappear on unload: `Ctrl+Alt+R` (restart), `Ctrl+Alt+D` (DevTools), `Ctrl+Alt+K` (panel). Desktop bindings outrank editors — a product rule, not this plugin's.
+## 要求
 
-## Limits
+- Windows 10/11，DSH 桌面版（宿主半必须重启才生效）
+- 执行体优先 PowerShell 7（`pwsh`），找不到/跑不起来才回退 Windows PowerShell 5.1；当前用哪个壳见「关于」页与 `dhdm_status`
+- 面板与命令只在 Windows 上启用（patch 里按平台禁用）
 
-- **DevTools is degraded only.** The 0.2.2-rc.5 shell has no DevTools bridge: nothing on `dshDesktop`, and the main process only wires `F12` as an invisible native menu accelerator (synthetic key events miss it). The button falls back `dshDesktop.devtools` → `desktopNext.command` → "press F12". Pressing F12 yourself always works.
-- Windows only (the restart helper is PowerShell).
-- Host-half changes need a restart, client-half changes only a reload.
-- `.dsh` is on the removal-guard list, so cleanup uses the Recycle Bin API instead of `Remove-Item`.
-- Recycle paths cap around 260 characters; longer items are reported, not deleted.
+## 键位
 
-## Uninstall
+走内建快捷键服务，会出现在 `Mod+/` 速查里，可改键、冲突由内建检测、卸载即摘除：
 
-Use the settings action (unbinds commands, removes the state directory), then remove the package in Plugins and restart once.
+| 命令 id | 默认 |
+| --- | --- |
+| `dhdm:restart` | `Ctrl+Alt+R` |
+| `dhdm:devtools` | `Ctrl+Alt+D` |
+| `dhdm:panel` | `Ctrl+Alt+K` |
+
+桌面壳里键位优先级高于输入框（这是产品规则，不是本插件加的）。
+
+## 限制（实测，别指望）
+
+- **DevTools 只有降级路径。** 0.2.2-rc.5 的官方桌面壳没有 DevTools 桥：`dshDesktop` 上没有对应 API，主进程只把 `F12` 装成一条**不可见原生菜单加速键**（合成 KeyboardEvent 触发不了）。所以按钮按 `dshDesktop.devtools` → `desktopNext.command` → 「按 F12」逐级降级。**你自己按 F12 一定能开。**
+- 只支持 Windows（重启执行体是 PowerShell）。
+- 宿主半改完必须重启，客户端半只需刷新；面板不判断这个，靠你自己分。
+- `.dsh` 整棵树在移除守卫名单里，所以清理走回收站 API，不走 `Remove-Item`。
+- 回收站路径上限约 260 字符，超长项不删，只报出来。
+
+
+## 给 agent 的工具
+
+除面板外，宿主半注册了四个工具（只在有 agent 的步骤出现）：
+
+| 工具 | 作用 |
+| --- | --- |
+| `dhdm_status` | 版本闸、上次重启报告、状态目录 |
+| `dhdm_sizes` | 三项体积，只读 |
+| `dhdm_restart_dry_run` | 只探测，不动进程 |
+| `dhdm_restart` | 排程重启，默认延迟 10 秒 |
+
+重启会杀掉调用它的那一轮，所以默认留 10 秒延迟，事后用 `dhdm_status` 的 `last` 核对。
+
+
+## 执行体
+
+优先 **PowerShell 7（`pwsh`）**，找不到或跑不起来才回退 Windows PowerShell 5.1；候选路径会**实测 `exit 0`** 才算数（Store 版 `WindowsApps\\pwsh.exe` 是执行别名，`existsSync` 为 false 但能跑）。要指定具体解释器，给本插件的行配置 `shellPath`。
+
+两种壳都带 `-WindowStyle Hidden` + `windowsHide`，并且**不再套 `cmd /c start /b`**——helper 自己会用 WMI 把自己交接出进程树，所以直接起 shell 即可，少一层 cmd 也就少一次控制台窗口。当前用哪个壳在「关于」页和 `dhdm_status` 里都能看到。
+
+## 路径
+
+| 项 | 位置 |
+| --- | --- |
+| 状态目录 | `~/.dsh/dhdm/`（`last.json`、`pending.json`、`helper.log`） |
+| 路由 | `/dhdm/*`（要求自定义头 `x-dhdm: 1`） |
+| 命令 id | `dhdm:restart` / `dhdm:devtools` / `dhdm:panel` |
+
+## 卸载
+
+设置里点卸载（解绑命令、删状态目录），然后去插件页移除本包，再重启一次。
+
+## 测试
+
+`node --test test/*.test.mjs` —— 信任判断、清理计划、版本比较、体积统计。UI 手工验收。

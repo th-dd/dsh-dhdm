@@ -1,6 +1,6 @@
 {
   "name": "dsh-dhdm",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DHDM · DSH 桌面端管理：把重启、DevTools、缓存体积与清理、重启日志收进一个面板。",
   "type": "module",
   "main": "index.js",
@@ -21,7 +21,7 @@
     "docs",
     "icon.svg",
     "README.md",
-    "README.zh.md",
+    "README.en.md",
     "LICENSE"
   ],
   "dsh": {

@@ -43,7 +43,7 @@
 2. **M2** 命令注册 + 设置页。
 3. **M3** DevTools 分层降级（见 M0 结论 1）+ dry-run。
 4. **M4** 体积面板 + 预览 + 清理。
-5. **M5** 日志页、诊断导出、卸载清理、README / README.zh / LICENSE。
+5. **M5** 日志页、诊断导出、卸载清理、README.md（中文）/ README.en.md / LICENSE。
 
 ## M0 结论（2026-11-28 实测，DSH 0.2.2-rc.5 / Windows）
 
@@ -198,7 +198,7 @@ lib/relaunch.ps1      # 脱离宿主的重启执行体（fork 自上游）
 lib/recycle.ps1       # 回收站删除
 locale/{zh,en}.json
 test/*.test.mjs
-README.md / README.zh.md / LICENSE
+README.md（中文）/ README.en.md / LICENSE
 ```
 
 ```json
