@@ -34,6 +34,12 @@ Registered through the built-in shortcut service, so they appear in `Mod+/`, are
 - `.dsh` is on the removal-guard list, so cleanup uses the Recycle Bin API instead of `Remove-Item`.
 - Recycle paths cap around 260 characters; longer items are reported, not deleted.
 
+## Access control
+
+Two gates, in this order. Every `/dhdm/*` route first asks the composition's `connection.requestRejection(req)` and forwards the 401 or 403 it returns (Host/Origin fence, browser credential). The service is read with `ctx.get('connection')`; on a host that predates it the layer is skipped and only the second gate runs, which is why `engines.dsh` stays put. It then still requires the plugin's own `x-dhdm: 1` header, and a present Origin must be same-origin (loopback pairs are allowed), which shuts out cross-site calls and bare unauthenticated ones.
+
+Both must pass. Every verdict is appended to `~/.dsh/dhdm/admit.log` (cleared on each start) — look there first when something 401s, no CDP needed. Agent tools run in-process and bypass the routes; an expired credential mid-session just means one 401 and a refresh.
+
 ## Uninstall
 
 Use the settings action (unbinds commands, removes the state directory), then remove the package in Plugins and restart once.

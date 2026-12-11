@@ -69,11 +69,20 @@ DSH 里 **插件 → 添加插件**，填本目录的绝对路径；或让 agent
 
 两种壳都带 `-WindowStyle Hidden` + `windowsHide`，并且**不再套 `cmd /c start /b`**——helper 自己会用 WMI 把自己交接出进程树，所以直接起 shell 即可，少一层 cmd 也就少一次控制台窗口。当前用哪个壳在「关于」页和 `dhdm_status` 里都能看到。
 
+## 访问控制
+
+路由是两层闸，顺序固定：
+
+1. **宿主准入**：先问 composition 的 `connection.requestRejection(req)`，它按 Host/Origin 栅栏和浏览器凭据回 401 或 403，这里原样转发。取服务用 `ctx.get('connection')`（不清空注入表）；老宿主没这个服务就跳过这一层，只走第 2 层，所以 `engines.dsh` 没抬。
+2. **自有头闸**：仍要 `x-dhdm: 1`，且 Origin 若存在必须同源（回环地址之间放行）。防的是跨站请求和无凭据的裸调用。
+
+两层都过才执行。命中与否逐条写进 `~/.dsh/dhdm/admit.log`（每次启动清空），排障先看它，不用开 CDP。agent 走的是进程内工具，不经过路由，不受影响；页面跑到一半凭据过期会拿到 401，刷新一次即恢复。
+
 ## 路径
 
 | 项 | 位置 |
 | --- | --- |
-| 状态目录 | `~/.dsh/dhdm/`（`last.json`、`pending.json`、`helper.log`） |
+| 状态目录 | `~/.dsh/dhdm/`（`last.json`、`pending.json`、`helper.log`、`admit.log`） |
 | 路由 | `/dhdm/*`（先过宿主 `connection` 的 Host/Origin 栅栏与浏览器凭据，再过自有头 `x-dhdm: 1`） |
 | 命令 id | `dhdm:restart` / `dhdm:devtools` / `dhdm:panel` |
 
