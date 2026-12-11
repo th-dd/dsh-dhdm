@@ -74,7 +74,7 @@ DSH 里 **插件 → 添加插件**，填本目录的绝对路径；或让 agent
 | 项 | 位置 |
 | --- | --- |
 | 状态目录 | `~/.dsh/dhdm/`（`last.json`、`pending.json`、`helper.log`） |
-| 路由 | `/dhdm/*`（要求自定义头 `x-dhdm: 1`） |
+| 路由 | `/dhdm/*`（先过宿主 `connection` 的 Host/Origin 栅栏与浏览器凭据，再过自有头 `x-dhdm: 1`） |
 | 命令 id | `dhdm:restart` / `dhdm:devtools` / `dhdm:panel` |
 
 ## 卸载

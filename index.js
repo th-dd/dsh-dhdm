@@ -28,7 +28,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync, readdirSync, openSync, closeSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync, appendFileSync, readdirSync, openSync, closeSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 
 import { HEADER_MARK, trustCheck } from './lib/trust.js';
@@ -118,6 +118,61 @@ function gate(req, res, webServer) {
     return false;
   }
   return true;
+}
+
+/**
+ * 取 composition 的 `connection` 服务：用 `get` 拿，不清空注入表，
+ * 旧宿主没有这个服务时返回 undefined。
+ */
+function connectionOf(ctx) {
+  try {
+    if (typeof ctx.get === 'function') return ctx.get('connection');
+    return ctx.connection;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 准入判决留痕（出问题只看一瓶日志，不用开 CDP）。 */
+function logAdmit(req, rejection) {
+  try {
+    const line = [
+      new Date().toISOString(),
+      req.method,
+      req.url,
+      rejection === undefined ? 'pass' : String(rejection),
+      'origin=' + (req.headers.origin || '-'),
+      'mark=' + (req.headers[HEADER_MARK] || '-'),
+      'cookie=' + (req.headers.cookie ? 'y' : 'n'),
+    ].join(' ');
+    appendFileSync(join(dshHome(), 'dhdm', 'admit.log'), line + '\n');
+  } catch {
+    /* 留痕失败不影响准入 */
+  }
+}
+
+/**
+ * 宿主准入闸：先问 composition 的 `connection` 服务（Host/Origin 栅栏 +
+ * 浏览器凭据），过了再走自有的 `x-dhdm` 头闸。旧宿主还没有这个服务时
+ * 只用自有闸——所以这里读不到 `connection` 不算错。
+ * @returns {boolean} 放行 true；被拒时响应已写好
+ */
+function admit(ctx, req, res, webServer) {
+  const connection = connectionOf(ctx);
+  let rejection;
+  if (connection && typeof connection.requestRejection === 'function') {
+    try {
+      rejection = connection.requestRejection(req);
+    } catch {
+      rejection = undefined;
+    }
+  }
+  logAdmit(req, rejection);
+  if (rejection !== undefined) {
+    json(res, rejection, { ok: false, error: 'forbidden', reason: 'connection' });
+    return false;
+  }
+  return gate(req, res, webServer);
 }
 
 /** @returns {Promise<object>} */
@@ -373,6 +428,11 @@ function loadToolsModule() {
 
 export function apply(ctx, config = {}) {
   const dir = stateDir();
+  try {
+    writeFileSync(join(dir, 'admit.log'), '');
+  } catch {
+    /* 清不掉就追加，不影响准入 */
+  }
   const shellPath = typeof config.shellPath === 'string' ? config.shellPath : undefined;
   /** 正在排程/等待的那次重启（防连点）。进程重启后自然清空。 */
   let inFlight = null;
@@ -413,13 +473,13 @@ export function apply(ctx, config = {}) {
 
   async function onStatus(req, res, webServer) {
     if (methodOf(req) !== 'GET') return json(res, 405, { ok: false, error: 'method-not-allowed' });
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     return json(res, 200, statusPayload());
   }
 
   async function onBundleReady(req, res, webServer, getClientModules) {
     if (methodOf(req) !== 'GET') return json(res, 405, { ok: false, error: 'method-not-allowed' });
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     const baseline = bundleBaseline(getClientModules);
     if (!baseline.known) return json(res, 200, { ok: true, ready: true, detail: 'no-baseline' });
     if (!baseline.changed) return json(res, 200, { ok: true, ready: true, detail: 'stable', syntax: 'skipped' });
@@ -434,7 +494,7 @@ export function apply(ctx, config = {}) {
 
   async function onRestart(req, res, webServer) {
     if (methodOf(req) !== 'POST') return json(res, 405, { ok: false, error: 'method-not-allowed' });
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     if (!restartSupported) {
       return json(res, 501, { ok: false, error: 'unsupported-platform', detail: '首版只实现了 Windows 的重启；刷新在任何平台都能用。' });
     }
@@ -511,7 +571,7 @@ export function apply(ctx, config = {}) {
 
   async function onAbort(req, res, webServer) {
     if (methodOf(req) !== 'POST') return json(res, 405, { ok: false, error: 'method-not-allowed' });
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     // 撤回发生在界面的倒计时里（还没 POST 过来）时也要留痕 —— 否则日志看不出这次被撤过。
     const pending = readJson(join(dir, 'pending.json'));
     const report = {
@@ -530,7 +590,7 @@ export function apply(ctx, config = {}) {
 
   async function onSizes(req, res, webServer) {
     if (methodOf(req) !== 'GET') return json(res, 405, { ok: false, error: 'method-not-allowed' });
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     const started = Date.now();
     const items = await measureAll();
     return json(res, 200, { ok: true, elapsedMs: Date.now() - started, items });
@@ -538,7 +598,7 @@ export function apply(ctx, config = {}) {
 
   async function onClean(req, res, webServer) {
     if (methodOf(req) !== 'POST') return json(res, 405, { ok: false, error: 'method-not-allowed' });
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     const body = await readBody(req);
     const selected = (Array.isArray(body.items) ? body.items : []).filter(isCleanable);
     if (selected.length === 0) return json(res, 400, { ok: false, error: 'nothing-selected' });
@@ -587,7 +647,7 @@ export function apply(ctx, config = {}) {
 
   async function onLogs(req, res, webServer) {
     if (methodOf(req) !== 'GET') return json(res, 405, { ok: false, error: 'method-not-allowed' });
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     const last = readJson(join(dir, 'last.json'));
     /** @type {string[]} */
     let lines = [];
@@ -608,7 +668,7 @@ export function apply(ctx, config = {}) {
   }
 
   async function onDiag(req, res, webServer, getClientModules) {
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     const method = methodOf(req);
     if (method === 'POST') {
       const body = await readBody(req);
@@ -635,7 +695,7 @@ export function apply(ctx, config = {}) {
 
   async function onUninstall(req, res, webServer) {
     if (methodOf(req) !== 'POST') return json(res, 405, { ok: false, error: 'method-not-allowed' });
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     // 命令随包卸载自动摘除（owner 卸载即摘除），这里只清自己留下的状态目录。
     writeJson(join(dir, 'last.json'), {
       ok: true,
@@ -657,7 +717,7 @@ export function apply(ctx, config = {}) {
   }
 
   async function onSpawnProbe(req, res, webServer) {
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     const body = await readBody(req);
     const mode = body.stdio === 'ignore' ? 'ignore' : 'pipe';
     const result = await new Promise((resolve) => {
@@ -694,7 +754,7 @@ export function apply(ctx, config = {}) {
 
   async function onDiagnostics(req, res, webServer) {
     if (methodOf(req) !== 'GET') return json(res, 405, { ok: false, error: 'method-not-allowed' });
-    if (!gate(req, res, webServer)) return undefined;
+    if (!admit(ctx, req, res, webServer)) return undefined;
     const items = await measureAll();
     const diagnostics = {
       ok: true,

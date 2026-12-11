@@ -8,7 +8,7 @@ import { apply, name } from '../index.js';
 
 const MARK = { 'x-dhdm': '1' };
 
-async function boot() {
+async function boot(opts = {}) {
   const home = await mkdtemp(join(tmpdir(), 'dhdm-home-'));
   await mkdir(join(home, 'cache'), { recursive: true });
   await writeFile(join(home, 'cache', 'x.bin'), Buffer.alloc(64));
@@ -25,11 +25,12 @@ async function boot() {
             return () => routes.delete(route.path);
           },
         },
-        get: () => undefined,
+        get: (key) => (key === 'connection' ? opts.connection : undefined),
         effect: (fn) => fn(),
       });
     },
   };
+  ctx.get = (key) => (key === 'connection' ? opts.connection : undefined);
   apply(ctx);
   return { home, routes };
 }
@@ -80,6 +81,32 @@ test('缺自定义头 → 403', async () => {
   const { routes } = await boot();
   const res = await call(routes, '/dhdm/status', { headers: {} });
   assert.equal(res.status, 403);
+});
+
+test('宿主准入拒绝 → 该状态码，且不吃自有头闸的判决', async () => {
+  const seen = [];
+  const { routes } = await boot({
+    connection: { requestRejection: (req) => { seen.push(req.headers['x-dhdm']); return 401; } },
+  });
+  const res = await call(routes, '/dhdm/status', { headers: {} });
+  assert.equal(res.status, 401);
+  assert.equal(res.data.reason, 'connection');
+  assert.deepEqual(seen, [undefined], '拒绝要先于自有闸，请求应被交给 connection');
+});
+
+test('宿主准入放行后仍要过自有头闸', async () => {
+  const { routes } = await boot({ connection: { requestRejection: () => undefined } });
+  const denied = await call(routes, '/dhdm/status', { headers: {} });
+  assert.equal(denied.status, 403);
+  assert.equal(denied.data.reason, 'missing-mark');
+  const ok = await call(routes, '/dhdm/status');
+  assert.equal(ok.status, 200);
+});
+
+test('connection 抛错按放行处理，不回退成 500', async () => {
+  const { routes } = await boot({ connection: { requestRejection: () => { throw new Error('boom'); } } });
+  const res = await call(routes, '/dhdm/status');
+  assert.equal(res.status, 200);
 });
 
 test('status 返回版本闸与状态目录，不含凭据', async () => {
