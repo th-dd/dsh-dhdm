@@ -31,7 +31,7 @@ window.__ModuleLoader__.load({
       title: 'DHDM',
       subtitle: '桌面端管理',
       restart: '重启',
-      reload: '刷新',
+      reload: '刷新 (F5)',
       devtools: 'DevTools',
       sizes: '体积',
       logs: '日志',
@@ -85,7 +85,7 @@ window.__ModuleLoader__.load({
       title: 'DHDM',
       subtitle: 'Desktop manager',
       restart: 'Restart',
-      reload: 'Reload',
+      reload: 'Reload (F5)',
       devtools: 'DevTools',
       sizes: 'Sizes',
       logs: 'Logs',
@@ -597,6 +597,24 @@ window.__ModuleLoader__.load({
           }
         });
       }, [phase, T, fx]);
+
+      /* 面板开着时接管 F5：走上面同一条「先验 bundle 再刷」的路；Ctrl+R 只在焦点落在面板里时接管。 */
+      useEffect(() => {
+        if (collapsed) return undefined;
+        const onKey = (event) => {
+          if (event.repeat) return;
+          const ctrlR = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey
+            && event.key.toLowerCase() === 'r';
+          const f5 = event.key === 'F5';
+          const inPanel = !!(wrapRef.current && wrapRef.current.contains(event.target));
+          if (!f5 && !(ctrlR && inPanel)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          doReload();
+        };
+        window.addEventListener('keydown', onKey, true);
+        return () => window.removeEventListener('keydown', onKey, true);
+      }, [collapsed, doReload]);
 
       /* ---------------- DevTools（分层降级） ---------------- */
 

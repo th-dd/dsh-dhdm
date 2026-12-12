@@ -26,6 +26,8 @@ Restart DSH once afterwards — the host half only loads on a new process; a pag
 
 Registered through the built-in shortcut service, so they appear in `Mod+/`, are rebindable, participate in conflict detection, and disappear on unload: `Ctrl+Alt+R` (restart), `Ctrl+Alt+D` (DevTools), `Ctrl+Alt+K` (panel). Desktop bindings outrank editors — a product rule, not this plugin's.
 
+While the panel is open it also takes `F5` (and `Ctrl+R` when focus is inside the panel) and runs the same path as the Reload button: ask `bundle-ready` first, and skip the reload while the bundle is still rebuilding.
+
 ## Limits
 
 - **DevTools is degraded only.** The 0.2.2-rc.5 shell has no DevTools bridge: nothing on `dshDesktop`, and the main process only wires `F12` as an invisible native menu accelerator (synthetic key events miss it). The button falls back `dshDesktop.devtools` → `desktopNext.command` → "press F12". Pressing F12 yourself always works.
