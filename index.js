@@ -206,7 +206,7 @@ async function readBody(req) {
 
 /* ------------------------------------------------------------ 版本闸 */
 
-const MIN_DSH = '0.2.2-rc.5';
+const MIN_DSH = '0.3.0-rc.4';
 
 function versionFacts() {
   const actual = detectDshVersion();

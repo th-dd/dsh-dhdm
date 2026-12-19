@@ -16,6 +16,13 @@ test('预发布号比同号正式版小', () => {
   assert.equal(satisfiesAtLeast('0.2.2-rc.10', '0.2.2-rc.5'), true);
 });
 
+test('0.3.0-rc.4 起放行', () => {
+  assert.equal(satisfiesAtLeast('0.3.0-rc.4', '0.3.0-rc.4'), true);
+  assert.equal(satisfiesAtLeast('0.3.0-rc.3', '0.3.0-rc.4'), false);
+  assert.equal(satisfiesAtLeast('0.3.0', '0.3.0-rc.4'), true);
+  assert.equal(satisfiesAtLeast('0.3.1', '0.3.0-rc.4'), true);
+});
+
 test('范围写法会剥掉前缀', () => {
   assert.equal(satisfiesAtLeast('0.2.2-rc.5', '^0.2.2-rc.5'), true);
   assert.equal(satisfiesAtLeast('0.2.2-rc.5', '>=0.2.2-rc.5'), true);

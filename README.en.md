@@ -22,6 +22,8 @@ A rework of [dsh-restart-dock](https://github.com/7gzgn/dsh-restart-dock) 0.1.5 
 
 Restart DSH once afterwards — the host half only loads on a new process; a page reload is not enough.
 
+Requires DSH ^0.3.0-rc.4 (verified on 0.3.0-rc.4).
+
 ## Shortcuts
 
 Registered through the built-in shortcut service, so they appear in `Mod+/`, are rebindable, participate in conflict detection, and disappear on unload: `Ctrl+Alt+R` (restart), `Ctrl+Alt+D` (DevTools), `Ctrl+Alt+K` (panel). Desktop bindings outrank editors — a product rule, not this plugin's.
@@ -30,7 +32,7 @@ While the panel is open it also takes `F5` (and `Ctrl+R` when focus is inside th
 
 ## Limits
 
-- **DevTools is degraded only.** The 0.2.2-rc.5 shell has no DevTools bridge: nothing on `dshDesktop`, and the main process only wires `F12` as an invisible native menu accelerator (synthetic key events miss it). The button falls back `dshDesktop.devtools` → `desktopNext.command` → "press F12". Pressing F12 yourself always works.
+- **DevTools is degraded only.** The 0.3.0-rc.4 shell has no DevTools bridge: nothing on `dshDesktop`, and the main process only wires `F12` as an invisible native menu accelerator (synthetic key events miss it). The button falls back `dshDesktop.devtools` → `desktopNext.command` → "press F12". Pressing F12 yourself always works.
 - Windows only (the restart helper is PowerShell).
 - Host-half changes need a restart, client-half changes only a reload.
 - `.dsh` is on the removal-guard list, so cleanup uses the Recycle Bin API instead of `Remove-Item`.

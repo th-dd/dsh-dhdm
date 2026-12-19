@@ -1,6 +1,6 @@
 {
   "name": "dsh-dhdm",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "DHDM · DSH 桌面端管理：把重启、DevTools、缓存体积与清理、重启日志收进一个面板。",
   "type": "module",
   "main": "index.js",
@@ -38,12 +38,12 @@
       ]
     },
     "compatibility": {
-      "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+      "dsh": ">=0.3.0-rc.4 <0.4.0-0"
     }
   },
   "engines": {
     "node": ">=22",
-    "dsh": "^0.2.2-rc.5"
+    "dsh": "^0.3.0-rc.4"
   },
   "keywords": [
     "deepseek-harness",

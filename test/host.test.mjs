@@ -110,13 +110,13 @@ test('connection 抛错按放行处理，不回退成 500', async () => {
 });
 
 test('status 返回版本闸与状态目录，不含凭据', async () => {
-  process.env.DSH_VERSION = '0.2.2-rc.5';
+  process.env.DSH_VERSION = '0.3.0-rc.4';
   const { routes } = await boot();
   const res = await call(routes, '/dhdm/status');
   assert.equal(res.status, 200);
   assert.equal(res.data.ok, true);
   assert.equal(res.data.dhdm.versionGate.ok, true);
-  assert.equal(res.data.dhdm.versionGate.minimum, '0.2.2-rc.5');
+  assert.equal(res.data.dhdm.versionGate.minimum, '0.3.0-rc.4');
   assert.ok(res.data.dhdm.stateDir.endsWith('dhdm'));
 });
 

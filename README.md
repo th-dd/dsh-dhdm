@@ -25,6 +25,7 @@ DSH 里 **插件 → 添加插件**，填本目录的绝对路径；或让 agent
 ## 要求
 
 - Windows 10/11，DSH 桌面版（宿主半必须重启才生效）
+- DSH ^0.3.0-rc.4（0.3.0-rc.4 实测）
 - 执行体优先 PowerShell 7（`pwsh`），找不到/跑不起来才回退 Windows PowerShell 5.1；当前用哪个壳见「关于」页与 `dhdm_status`
 - 面板与命令只在 Windows 上启用（patch 里按平台禁用）
 
@@ -49,7 +50,7 @@ DSH 里 **插件 → 添加插件**，填本目录的绝对路径；或让 agent
 
 ## 限制（实测，别指望）
 
-- **DevTools 只有降级路径。** 0.2.2-rc.5 的官方桌面壳没有 DevTools 桥：`dshDesktop` 上没有对应 API，主进程只把 `F12` 装成一条**不可见原生菜单加速键**（合成 KeyboardEvent 触发不了）。所以按钮按 `dshDesktop.devtools` → `desktopNext.command` → 「按 F12」逐级降级。**你自己按 F12 一定能开。**
+- **DevTools 只有降级路径。** 0.3.0-rc.4 的官方桌面壳没有 DevTools 桥：`dshDesktop` 上没有对应 API，主进程只把 `F12` 装成一条**不可见原生菜单加速键**（合成 KeyboardEvent 触发不了）。所以按钮按 `dshDesktop.devtools` → `desktopNext.command` → 「按 F12」逐级降级。**你自己按 F12 一定能开。**
 - 只支持 Windows（重启执行体是 PowerShell）。
 - 宿主半改完必须重启，客户端半只需刷新；面板不判断这个，靠你自己分。
 - `.dsh` 整棵树在移除守卫名单里，所以清理走回收站 API，不走 `Remove-Item`。
