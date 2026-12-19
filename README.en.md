@@ -22,7 +22,7 @@ A rework of [dsh-restart-dock](https://github.com/7gzgn/dsh-restart-dock) 0.1.5 
 
 Restart DSH once afterwards — the host half only loads on a new process; a page reload is not enough.
 
-Requires DSH ^0.3.0-rc.4 (verified on 0.3.0-rc.4).
+Requires DSH >=0.3.0-rc.4 <0.4.0-0 (verified on 0.3.0-rc.4).
 
 ## Shortcuts
 

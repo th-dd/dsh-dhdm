@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { parseVersion, satisfiesAtLeast, asarCandidates } from '../lib/version.js';
 
 test('按号段比较', () => {
@@ -26,6 +27,12 @@ test('0.3.0-rc.4 起放行', () => {
 test('范围写法会剥掉前缀', () => {
   assert.equal(satisfiesAtLeast('0.2.2-rc.5', '^0.2.2-rc.5'), true);
   assert.equal(satisfiesAtLeast('0.2.2-rc.5', '>=0.2.2-rc.5'), true);
+});
+
+test('engines 与 compatibility 都声明显式范围，覆盖整个 0.3 系列直到 0.4.0 前', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.4 <0.4.0-0');
+  assert.equal(pkg.dsh.compatibility.dsh, '>=0.3.0-rc.4 <0.4.0-0');
 });
 
 test('解析不出来返回 null', () => {

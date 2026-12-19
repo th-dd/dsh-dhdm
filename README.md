@@ -25,7 +25,7 @@ DSH 里 **插件 → 添加插件**，填本目录的绝对路径；或让 agent
 ## 要求
 
 - Windows 10/11，DSH 桌面版（宿主半必须重启才生效）
-- DSH ^0.3.0-rc.4（0.3.0-rc.4 实测）
+- DSH >=0.3.0-rc.4 <0.4.0-0（0.3.0-rc.4 实测）
 - 执行体优先 PowerShell 7（`pwsh`），找不到/跑不起来才回退 Windows PowerShell 5.1；当前用哪个壳见「关于」页与 `dhdm_status`
 - 面板与命令只在 Windows 上启用（patch 里按平台禁用）
 
