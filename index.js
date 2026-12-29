@@ -155,12 +155,23 @@ function logAdmit(req, rejection) {
  * 宿主准入闸：先问 composition 的 `connection` 服务（Host/Origin 栅栏 +
  * 浏览器凭据），过了再走自有的 `x-dhdm` 头闸。旧宿主还没有这个服务时
  * 只用自有闸——所以这里读不到 `connection` 不算错。
+ * 0.4 起接口从 `requestRejection(req)` 换成 `admit(req)`（返回 peer 或
+ * `{ rejection: 401|403|503 }`）；两者都试，兼容 0.3 与 0.4。
  * @returns {boolean} 放行 true；被拒时响应已写好
  */
 function admit(ctx, req, res, webServer) {
   const connection = connectionOf(ctx);
   let rejection;
-  if (connection && typeof connection.requestRejection === 'function') {
+  if (connection && typeof connection.admit === 'function') {
+    try {
+      const admission = connection.admit(req);
+      if (admission && typeof admission === 'object' && admission.rejection !== undefined) {
+        rejection = admission.rejection;
+      }
+    } catch {
+      rejection = undefined;
+    }
+  } else if (connection && typeof connection.requestRejection === 'function') {
     try {
       rejection = connection.requestRejection(req);
     } catch {

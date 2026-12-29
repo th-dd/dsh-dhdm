@@ -103,6 +103,32 @@ test('宿主准入放行后仍要过自有头闸', async () => {
   assert.equal(ok.status, 200);
 });
 
+test('0.4 connection.admit 拒绝 → 该状态码，先于自有头闸', async () => {
+  const seen = [];
+  const { routes } = await boot({
+    connection: { admit: (req) => { seen.push(req.headers['x-dhdm']); return { rejection: 403 }; } },
+  });
+  const res = await call(routes, '/dhdm/status', { headers: {} });
+  assert.equal(res.status, 403);
+  assert.equal(res.data.reason, 'connection');
+  assert.deepEqual(seen, [undefined], '拒绝要先于自有闸，请求应被交给 connection.admit');
+});
+
+test('0.4 connection.admit 给出 peer → 放行并继续过自有头闸', async () => {
+  const { routes } = await boot({ connection: { admit: () => ({ peer: { principal: { kind: 'owner' } } }) } });
+  const denied = await call(routes, '/dhdm/status', { headers: {} });
+  assert.equal(denied.status, 403);
+  assert.equal(denied.data.reason, 'missing-mark');
+  const ok = await call(routes, '/dhdm/status');
+  assert.equal(ok.status, 200);
+});
+
+test('0.4 connection.admit 抛错按放行处理', async () => {
+  const { routes } = await boot({ connection: { admit: () => { throw new Error('boom'); } } });
+  const res = await call(routes, '/dhdm/status');
+  assert.equal(res.status, 200);
+});
+
 test('connection 抛错按放行处理，不回退成 500', async () => {
   const { routes } = await boot({ connection: { requestRejection: () => { throw new Error('boom'); } } });
   const res = await call(routes, '/dhdm/status');
